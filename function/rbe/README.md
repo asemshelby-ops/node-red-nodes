@@ -53,4 +53,4 @@ of 110 will pass - then the next value has to be 121 in order to pass (= 110 + 1
 This is mainly useful if you want to operate across multiple topics at the same
 time that may have widely differing input ranges.
 
-Will only accept numbers, or parseable strings like  "18.4 C"  or "$500"
+Will only accept numbers, or parseable strings starting with a number like "18.4 C" or "-12.5"
