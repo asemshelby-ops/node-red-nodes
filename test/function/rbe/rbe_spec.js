@@ -534,4 +534,31 @@ describe('rbe node', function() {
             n1.emit("input", {payload:205});
         });
     });
+
+    it('should reset only the configured topic property when reset is received (rbe)', function(done) {
+        var flow = [{"id":"n1", "type":"rbe", func:"rbe", gap:"0", topi:"mytopic", wires:[["n2"]] },
+            {id:"n2", type:"helper"} ];
+        helper.load(testNode, flow, function() {
+            var n1 = helper.getNode("n1");
+            var n2 = helper.getNode("n2");
+            var received = [];
+            n2.on("input", function(msg) {
+                received.push(msg.mytopic + ":" + msg.payload);
+                if (received.length === 4) {
+                    try {
+                        received.should.eql(["a:1", "b:1", "a:1", "c:1"]);
+                        done();
+                    } catch (err) {
+                        done(err);
+                    }
+                }
+            });
+            n1.emit("input", {mytopic:"a", payload:1});
+            n1.emit("input", {mytopic:"b", payload:1});
+            n1.emit("input", {mytopic:"a", topic:"b", reset:true}); // should reset only "a", not "b"
+            n1.emit("input", {mytopic:"b", payload:1});             // still blocked
+            n1.emit("input", {mytopic:"a", payload:1});             // resent after reset
+            n1.emit("input", {mytopic:"c", payload:1});             // sentinel
+        });
+    });
 });
